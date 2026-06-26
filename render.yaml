@@ -13,6 +13,7 @@ services:
     runtime: python
     plan: free
     buildCommand: ./build.sh
+    preDeployCommand: python manage.py migrate --noinput
     startCommand: daphne -b 0.0.0.0 -p $PORT config.asgi:application
     healthCheckPath: /
     envVars:

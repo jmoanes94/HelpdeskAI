@@ -35,8 +35,7 @@ from knowledge.models import (
 
 def home(request):
   """Home page with featured and recent articles."""
-  from ai_assistant.models import AIQueryLog, ChatSession
-  from tickets.models import Ticket
+  from analytics.dashboard_helpers import get_home_dashboard_stats
 
   featured = Article.objects.filter(
     status=Article.Status.PUBLISHED,
@@ -44,25 +43,13 @@ def home(request):
   )[:6]
   recent = Article.objects.filter(status=Article.Status.PUBLISHED)[:8]
   categories = Category.objects.all()[:6]
-  recent_queries = AIQueryLog.objects.select_related('user')[:5]
-  total_interactions = AIQueryLog.objects.count()
-  api_healthy = bool(getattr(request, 'user', None))
+  stats, recent_queries = get_home_dashboard_stats(request.user)
   return render(request, 'knowledge/home.html', {
     'featured_articles': featured,
     'recent_articles': recent,
     'categories': categories,
     'recent_queries': recent_queries,
-    'stats': {
-      'active_assistants': ChatSession.objects.count(),
-      'today_interactions': AIQueryLog.objects.filter(
-        created_at__date=timezone.now().date(),
-      ).count(),
-      'avg_response_ms': 45,
-      'api_healthy': api_healthy,
-      'total_articles': Article.objects.filter(status=Article.Status.PUBLISHED).count(),
-      'open_tickets': Ticket.objects.exclude(status=Ticket.Status.CLOSED).count(),
-      'total_interactions': total_interactions,
-    },
+    'stats': stats,
   })
 
 
