@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Search Results{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Search Results</h1>
+</div>
+
+<form method="get" class="filter-bar">
+  {{ search_form.q }}
+  {{ search_form.category }}
+  <button type="submit" class="btn btn-primary">Search</button>
+</form>
+
+{% if query %}
+<p class="search-summary">Results for "<strong>{{ query }}</strong>" ({{ articles|length }} found)</p>
+{% endif %}
+
+<div class="article-grid">
+  {% for article in articles %}
+  <article class="article-card">
+    <h3><a href="{{ article.get_absolute_url }}">{{ article.title }}</a></h3>
+    <p>{{ article.excerpt|truncatewords:25 }}</p>
+  </article>
+  {% empty %}
+  <div class="empty-state">
+    <p>No results found for your search.</p>
+    <a href="{% url 'ai_assistant:chat' %}" class="btn btn-primary">Ask AI Assistant</a>
+    {% if user.is_authenticated %}
+    <a href="{% url 'tickets:create' %}" class="btn btn-outline">Create Support Ticket</a>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

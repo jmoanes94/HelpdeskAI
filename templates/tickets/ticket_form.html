@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Ticket{% endblock %}
+
+{% block content %}
+<div class="page-header"><h1>Create Support Ticket</h1></div>
+<form method="post" class="ticket-form">
+  {% csrf_token %}
+  {% for field in form %}
+  <div class="form-group">
+    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {{ field }}
+  </div>
+  {% endfor %}
+  <button type="submit" class="btn btn-primary">Submit Ticket</button>
+</form>
+{% endblock %}

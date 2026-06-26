@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <h1>AI Assistant Dashboard</h1>
+  <a href="{% url 'ai_assistant:chat' %}" class="btn btn-primary">Open Assistant</a>
+</section>
+
+<section class="stats-grid dashboard-stats">
+  <article class="stat-card">
+    <span class="stat-label">Active Assistants</span>
+    <span class="stat-value">{{ stats.active_assistants }}</span>
+  </article>
+  <article class="stat-card">
+    <span class="stat-label">Today's Interactions</span>
+    <span class="stat-value">{{ stats.today_interactions }}</span>
+  </article>
+  <article class="stat-card">
+    <span class="stat-label">Avg. Response Time</span>
+    <span class="stat-value">{{ stats.avg_response_ms }}ms</span>
+  </article>
+  <article class="stat-card">
+    <span class="stat-label">Data API Status</span>
+    <span class="stat-value">{% if stats.api_healthy %}Healthy{% else %}Offline{% endif %}</span>
+  </article>
+</section>
+
+<section class="dashboard-grid">
+  <div class="dashboard-panel">
+    <h2>AI Assistant Activity</h2>
+    <ul class="simple-list">
+      {% for row in recent_queries %}
+      <li>
+        <strong>{{ row.query|truncatechars:48 }}</strong><br>
+        <span class="text-muted">{{ row.created_at|timesince }} ago{% if row.user %} by {{ row.user.username }}{% endif %}</span>
+      </li>
+      {% empty %}
+      <li class="text-muted">No recent assistant activity yet.</li>
+      {% endfor %}
+    </ul>
+  </div>
+  <div class="dashboard-panel">
+    <h2>Quick System Metrics</h2>
+    <ul class="simple-list">
+      <li>Published Articles: <strong>{{ stats.total_articles }}</strong></li>
+      <li>Open Tickets: <strong>{{ stats.open_tickets }}</strong></li>
+      <li>Total Interactions: <strong>{{ stats.total_interactions }}</strong></li>
+      <li>Categories: <strong>{{ categories|length }}</strong></li>
+    </ul>
+  </div>
+</section>
+
+{% if featured_articles %}
+<section class="section">
+  <h2 class="section-title">Featured Knowledge Items</h2>
+  <div class="article-grid">
+    {% for article in featured_articles %}
+    <article class="article-card featured">
+      <span class="card-badge">Featured</span>
+      <h3><a href="{{ article.get_absolute_url }}">{{ article.title }}</a></h3>
+      <p>{{ article.excerpt|truncatewords:20 }}</p>
+      <div class="card-meta">
+        <span>{{ article.category.name|default:"Uncategorized" }}</span>
+        <span>{{ article.views }} views</span>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <h2 class="section-title">Recent Articles</h2>
+  <div class="article-grid">
+    {% for article in recent_articles %}
+    <article class="article-card">
+      <h3><a href="{{ article.get_absolute_url }}">{{ article.title }}</a></h3>
+      <p>{{ article.excerpt|truncatewords:20 }}</p>
+      <div class="card-meta">
+        <span>{{ article.category.name|default:"Uncategorized" }}</span>
+        <span>{{ article.created_at|date:"M d, Y" }}</span>
+      </div>
+    </article>
+    {% empty %}
+    <p class="empty-state">No articles yet. Check back soon!</p>
+    {% endfor %}
+  </div>
+</section>
+
+{% if categories %}
+<section class="section">
+  <h2 class="section-title">Knowledge Categories</h2>
+  <div class="category-grid">
+    {% for cat in categories %}
+    <a href="{% url 'knowledge:category' cat.slug %}" class="category-card">
+      <h3>{{ cat.name }}</h3>
+      <p>{{ cat.description|truncatewords:12 }}</p>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

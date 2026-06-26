@@ -1,0 +1,27 @@
+<aside class="chat-sidebar chat-hub-sidebar">
+  <div class="chat-sidebar-head">
+    <h3>Conversations</h3>
+    {% if user.is_authenticated %}
+    <a href="{% url 'ai_assistant:chat' %}" class="btn btn-accent btn-sm">New Chat</a>
+    {% endif %}
+  </div>
+
+  {% if user.is_authenticated %}
+  <ul class="chat-session-list">
+    {% for session in sessions %}
+    <li>
+      <a
+        href="{% url 'ai_assistant:chat_session' session.pk %}"
+        class="chat-session-link {% if active_session_id == session.pk %}active{% endif %}"
+      >
+        {{ session.title|truncatechars:32 }}
+      </a>
+    </li>
+    {% empty %}
+    <li class="text-muted chat-session-empty">No saved conversations yet.</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="text-muted chat-session-empty">Login to save conversation history.</p>
+  {% endif %}
+</aside>

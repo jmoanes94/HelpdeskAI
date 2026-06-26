@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Login{% endblock %}
+
+{% block extra_css %}
+<style>
+  .app-layout.login-clone-page .sidebar,
+  .app-layout.login-clone-page .topbar,
+  .app-layout.login-clone-page .footer { display: none; }
+  .app-layout.login-clone-page .main-wrapper { margin-left: 0; min-height: 100vh; }
+  .app-layout.login-clone-page .main-content { max-width: none; width: 100%; margin: 0; padding: 0; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-clone-wrap">
+  <section class="login-clone-card">
+    <header class="login-clone-header">
+      <div class="login-clone-brand">
+        <span class="login-clone-brand-icon">{% include 'includes/logo_icon.html' %}</span>
+        <span>AI ASSISTANT HUB</span>
+      </div>
+      <h1>Welcome Back!</h1>
+      <p>Please log in to your account.</p>
+    </header>
+
+    <form method="post" class="login-clone-form" action="{% url 'accounts:login' %}">
+      {% csrf_token %}
+      {% if form.errors %}
+      <div class="alert alert-error">Invalid username/email or password.</div>
+      {% endif %}
+
+      <div class="login-input-group">
+        <label for="id_username">Username or email</label>
+        <input
+          type="text"
+          name="username"
+          id="id_username"
+          required
+          autofocus
+          placeholder="Username or email address"
+          value="{{ form.username.value|default:'' }}"
+        >
+      </div>
+
+      <div class="login-input-group">
+        <label for="id_password">Password</label>
+        <input type="password" name="password" id="id_password" required placeholder="Password">
+      </div>
+
+      {% if request.GET.next %}
+      <input type="hidden" name="next" value="{{ request.GET.next }}">
+      {% endif %}
+
+      <div class="login-forgot-row">
+        <a href="{% url 'accounts:password_reset' %}">Forgot password?</a>
+      </div>
+
+      <button type="submit" class="btn btn-accent btn-block login-clone-submit">LOG IN</button>
+    </form>
+
+    <div class="login-clone-divider">Or log in with:</div>
+
+    <div class="login-clone-socials">
+      <a href="#" aria-label="Google">G</a>
+      <a href="#" aria-label="GitHub">GH</a>
+      <a href="#" aria-label="Microsoft">MS</a>
+    </div>
+
+    <p class="login-clone-signup">
+      Don't have an account? <a href="{% url 'accounts:register' %}">Sign up.</a>
+    </p>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const appLayout = document.querySelector('.app-layout');
+  if (appLayout) appLayout.classList.add('login-clone-page');
+</script>
+{% endblock %}

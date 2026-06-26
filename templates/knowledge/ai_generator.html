@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Article Generator{% endblock %}
+
+{% block content %}
+<div class="page-header"><h1>AI Article Generator</h1></div>
+
+<form method="post" class="ai-generator-form">
+  {% csrf_token %}
+  <div class="form-group">
+    <label for="prompt">Describe the article you want to create</label>
+    <textarea name="prompt" id="prompt" rows="3" placeholder='e.g. "Create article about VPN password reset"' required>{% if generated %}{{ request.POST.prompt }}{% endif %}</textarea>
+  </div>
+  <button type="submit" class="btn btn-primary">Generate with AI</button>
+</form>
+
+{% if generated %}
+<div class="generated-preview">
+  <h2>Generated Preview</h2>
+  <p><strong>Title:</strong> {{ generated.title }}</p>
+  <p><strong>Summary:</strong> {{ generated.excerpt }}</p>
+  <div class="rich-content">{{ generated.content|safe }}</div>
+  <p class="text-muted">Review the content below, then open in the editor to publish.</p>
+  <a href="{% url 'knowledge:article_create' %}?ai=1" class="btn btn-primary">Open in Editor</a>
+</div>
+{% endif %}
+{% endblock %}

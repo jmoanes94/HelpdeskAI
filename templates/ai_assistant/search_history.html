@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}Search History{% endblock %}
+
+{% block content %}
+<div class="page-header"><h1>Search History</h1></div>
+<table class="data-table">
+  <thead><tr><th>Query</th><th>Results</th><th>Success</th><th>Date</th></tr></thead>
+  <tbody>
+    {% for item in history %}
+    <tr>
+      <td>{{ item.query }}</td>
+      <td>{{ item.results_count }}</td>
+      <td>{% if item.was_successful %}Yes{% else %}No{% endif %}</td>
+      <td>{{ item.timestamp|date:"M d, Y H:i" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4">No search history.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

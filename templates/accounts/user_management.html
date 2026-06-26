@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Users{% endblock %}
+
+{% block content %}
+<div class="page-header"><h1>User Management</h1></div>
+<table class="data-table">
+  <thead>
+    <tr><th>Username</th><th>Email</th><th>Role</th><th>Joined</th><th>Change Role</th></tr>
+  </thead>
+  <tbody>
+    {% for u in users %}
+    <tr>
+      <td>{{ u.username }}</td>
+      <td>{{ u.email }}</td>
+      <td>{{ u.display_role }}</td>
+      <td>{{ u.date_joined|date:"M d, Y" }}</td>
+      <td>
+        <form method="post" class="inline-form">
+          {% csrf_token %}
+          <input type="hidden" name="user_id" value="{{ u.pk }}">
+          <select name="role">
+            <option value="employee" {% if u.role == 'employee' %}selected{% endif %}>Employee</option>
+            <option value="support_staff" {% if u.role == 'support_staff' %}selected{% endif %}>Support Staff</option>
+            <option value="knowledge_manager" {% if u.role == 'knowledge_manager' %}selected{% endif %}>Knowledge Manager</option>
+            <option value="admin" {% if u.role == 'admin' %}selected{% endif %}>Admin</option>
+          </select>
+          <button type="submit" class="btn btn-outline btn-sm">Update</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

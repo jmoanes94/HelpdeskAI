@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Ticket #{{ ticket.pk }}{% endblock %}
+
+{% block content %}
+<section class="sr-page-header ticket-page-header">
+  <div>
+    {% if ticket.chat_session %}
+    <span class="sr-origin-badge">From AI Chat</span>
+    {% endif %}
+    <h1>#{{ ticket.pk }} — {{ ticket.title }}</h1>
+    <p class="text-muted">Track status, comments, and resolution progress for this support request.</p>
+  </div>
+  <span class="status-badge status-{{ ticket.status }}">{{ ticket.get_status_display }}</span>
+</section>
+
+{% if ticket.chat_session %}
+<div class="sr-origin-banner">
+  <div>
+    <strong>Support Request from AI Chat</strong>
+    <p>Linked session: {{ ticket.chat_session.title }}</p>
+  </div>
+  <a href="{% url 'ai_assistant:chat_session' ticket.chat_session.pk %}" class="btn btn-outline btn-sm">View Transcript</a>
+</div>
+{% endif %}
+
+<div class="sr-layout sr-layout--ticket">
+  <div class="sr-column sr-column--left">
+    <article class="sr-card">
+      <h2>Ticket Details</h2>
+      <div class="ticket-meta-grid">
+        <div><span class="sr-meta-label">Priority</span><strong>{{ ticket.get_priority_display }}</strong></div>
+        <div><span class="sr-meta-label">Created by</span><strong>{{ ticket.created_by.username }}</strong></div>
+        <div><span class="sr-meta-label">Assigned to</span><strong>{{ ticket.assigned_staff.username|default:"Unassigned" }}</strong></div>
+        <div><span class="sr-meta-label">Created</span><strong>{{ ticket.created_at|date:"M d, Y H:i" }}</strong></div>
+        {% if ticket.resolution_time_hours %}
+        <div><span class="sr-meta-label">Resolution time</span><strong>{{ ticket.resolution_time_hours }} hours</strong></div>
+        {% endif %}
+      </div>
+    </article>
+
+    <article class="sr-card">
+      <h2>Description</h2>
+      <div class="sr-description">{{ ticket.description|linebreaks }}</div>
+    </article>
+
+    {% if ticket.related_articles.exists %}
+    <article class="sr-card">
+      <h2>Related Knowledge Articles</h2>
+      <ul class="sr-article-list">
+        {% for article in ticket.related_articles.all %}
+        <li><a href="{{ article.get_absolute_url }}">{{ article.title }}</a></li>
+        {% endfor %}
+      </ul>
+    </article>
+    {% endif %}
+
+    {% if attachments %}
+    <article class="sr-card">
+      <h2>Attachments</h2>
+      <ul class="attachment-list">
+        {% for att in attachments %}
+        <li><a href="{{ att.file.url }}" target="_blank">{{ att.filename }}</a></li>
+        {% endfor %}
+      </ul>
+    </article>
+    {% endif %}
+  </div>
+
+  <div class="sr-column sr-column--right">
+    <article class="sr-card">
+      <h2>Comments</h2>
+      <div class="sr-comments">
+        {% for comment in comments %}
+        <div class="sr-comment">
+          <strong>{{ comment.user.username }}</strong>
+          <span class="sr-meta">{{ comment.created_at|timesince }} ago</span>
+          <p>{{ comment.content|linebreaksbr }}</p>
+        </div>
+        {% empty %}
+        <p class="text-muted">No comments yet.</p>
+        {% endfor %}
+      </div>
+      <form method="post" class="sr-comment-form">
+        {% csrf_token %}
+        <textarea name="content" rows="3" placeholder="Add a comment..." required></textarea>
+        <button type="submit" class="btn btn-accent btn-sm">Post Comment</button>
+      </form>
+    </article>
+
+    <article class="sr-card">
+      <h2>Upload Attachment</h2>
+      <form method="post" enctype="multipart/form-data" class="sr-upload-form">
+        {% csrf_token %}
+        <input type="file" name="file" accept=".pdf,.docx,.doc,.png,.jpg,.jpeg,.gif,.webp,.txt" required>
+        <button type="submit" class="btn btn-outline btn-sm">Upload</button>
+      </form>
+      <p class="sr-field-hint">PDF, DOCX, images — max 10MB</p>
+    </article>
+
+    {% if staff_form %}
+    <article class="sr-card">
+      <h2>Update Ticket</h2>
+      <form method="post" class="sr-staff-form">
+        {% csrf_token %}
+        {{ staff_form.as_p }}
+        <button type="submit" class="btn btn-primary">Update</button>
+      </form>
+    </article>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ session.title }}{% endblock %}
+
+{% block content %}
+<section class="page-header chat-page-header">
+  <div>
+    <h1>{{ session.title }}</h1>
+    <p class="text-muted">Conversation history with AI assistant responses and sources.</p>
+  </div>
+  <a href="{% url 'ai_assistant:support_request' %}?session={{ session.pk }}" class="btn btn-accent btn-sm">Create Support Request</a>
+</section>
+
+<div class="chat-hub-layout chat-hub-layout--history">
+  {% include 'ai_assistant/partials/chat_sidebar.html' %}
+
+  <div class="chat-main chat-hub-main">
+    <div class="chat-hub-tabs">
+      <span class="chat-hub-tab active">Recent Requests</span>
+      <span class="chat-hub-tab">Live Processing</span>
+    </div>
+
+    <div class="chat-messages chat-hub-messages chat-hub-messages--history">
+      {% for msg in chat_messages %}
+      <div class="chat-message {{ msg.role }}">
+        <div class="message-content">{{ msg.content|linebreaksbr }}</div>
+        {% if msg.sources %}
+        <div class="message-sources">
+          <strong>Sources:</strong>
+          {% for src in msg.sources %}
+          <a href="{{ src.url }}">{{ src.title }}</a>{% if not forloop.last %}, {% endif %}
+          {% endfor %}
+          {% if msg.confidence %}
+          <span class="confidence">Confidence: {{ msg.confidence|floatformat:2 }}</span>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

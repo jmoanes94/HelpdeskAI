@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ category.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>{{ category.name }}</h1>
+  <p>{{ category.description }}</p>
+</div>
+<div class="article-grid">
+  {% for article in articles %}
+  <article class="article-card">
+    <h3><a href="{{ article.get_absolute_url }}">{{ article.title }}</a></h3>
+    <p>{{ article.excerpt|truncatewords:20 }}</p>
+  </article>
+  {% empty %}
+  <p class="empty-state">No articles in this category.</p>
+  {% endfor %}
+</div>
+{% endblock %}

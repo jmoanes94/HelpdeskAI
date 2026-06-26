@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Article Review{% endblock %}
+
+{% block content %}
+<div class="page-header"><h1>Article Approval Workflow</h1></div>
+<table class="data-table">
+  <thead>
+    <tr><th>Title</th><th>Author</th><th>Status</th><th>Created</th><th>Actions</th></tr>
+  </thead>
+  <tbody>
+    {% for article in articles %}
+    <tr>
+      <td>{{ article.title }}</td>
+      <td>{{ article.author.username }}</td>
+      <td><span class="status-badge status-{{ article.status }}">{{ article.get_status_display }}</span></td>
+      <td>{{ article.created_at|date:"M d, Y" }}</td>
+      <td>
+        <a href="{{ article.get_absolute_url }}" class="btn btn-outline btn-sm">View</a>
+        <a href="{% url 'knowledge:article_edit' article.slug %}" class="btn btn-outline btn-sm">Edit</a>
+        {% if article.status == 'pending_review' %}
+        <a href="{% url 'knowledge:approve_article' article.slug %}" class="btn btn-primary btn-sm">Approve</a>
+        <form method="post" action="{% url 'knowledge:reject_article' article.slug %}" class="inline-form">
+          {% csrf_token %}
+          <input type="text" name="reason" placeholder="Rejection reason" required>
+          <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">No articles pending review.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

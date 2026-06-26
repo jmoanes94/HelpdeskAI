@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Kanban Board{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Ticket Kanban Board</h1>
+  <div>
+    <a href="{% url 'tickets:list' %}" class="btn btn-outline">List View</a>
+    <a href="{% url 'tickets:create' %}" class="btn btn-primary">New Ticket</a>
+  </div>
+</div>
+
+<div class="kanban-board">
+  {% for status, col in columns.items %}
+  <div class="kanban-column">
+    <div class="kanban-column-header">
+      <h3>{{ col.label }}</h3>
+      <span class="kanban-count">{{ col.tickets|length }}</span>
+    </div>
+    <div class="kanban-column-body" data-status="{{ status }}">
+      {% for ticket in col.tickets %}
+      <div class="kanban-card" data-ticket-id="{{ ticket.pk }}">
+        <div class="kanban-card-header">
+          <span class="kanban-id">#{{ ticket.pk }}</span>
+          <span class="status-badge status-{{ ticket.status }}">{{ ticket.get_status_display }}</span>
+        </div>
+        <h4><a href="{% url 'tickets:detail' ticket.pk %}">{{ ticket.title }}</a></h4>
+        <p class="kanban-meta">{{ ticket.get_priority_display }} &bull; {{ ticket.created_by.username }}</p>
+        {% if ticket.assigned_staff %}
+        <p class="kanban-assignee">Assigned: {{ ticket.assigned_staff.username }}</p>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  window.KANBAN_UPDATE_URL = "{% url 'tickets:kanban_update' %}";
+</script>
+<script src="{% static 'js/kanban.js' %}"></script>
+{% endblock %}

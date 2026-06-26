@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header"><h1>Admin Dashboard</h1></div>
+
+<div class="stats-grid">
+  <div class="stat-card"><span class="stat-value">{{ total_users }}</span><span class="stat-label">Users</span></div>
+  <div class="stat-card"><span class="stat-value">{{ published_articles }}</span><span class="stat-label">Published</span></div>
+  <div class="stat-card"><span class="stat-value">{{ total_searches }}</span><span class="stat-label">Searches</span></div>
+  <div class="stat-card"><span class="stat-value">{{ ai_query_count }}</span><span class="stat-label">AI Queries</span></div>
+  <div class="stat-card"><span class="stat-value">{{ open_tickets }}</span><span class="stat-label">Open Tickets</span></div>
+  <div class="stat-card"><span class="stat-value">{{ avg_resolution_hours }}h</span><span class="stat-label">Avg Resolution</span></div>
+  <div class="stat-card"><span class="stat-value">{{ total_helpful }}</span><span class="stat-label">Helpful Votes</span></div>
+  <div class="stat-card"><span class="stat-value">{{ total_not_helpful }}</span><span class="stat-label">Not Helpful</span></div>
+</div>
+
+<div class="charts-grid">
+  <div class="chart-card"><h2>Search Trends (7 days)</h2><canvas id="searchChart"></canvas></div>
+  <div class="chart-card"><h2>AI Usage (7 days)</h2><canvas id="aiChart"></canvas></div>
+  <div class="chart-card"><h2>Tickets per Month</h2><canvas id="ticketMonthChart"></canvas></div>
+  <div class="chart-card"><h2>Ticket Status</h2><canvas id="ticketChart"></canvas></div>
+  <div class="chart-card"><h2>Popular Articles</h2><canvas id="popularChart"></canvas></div>
+</div>
+
+<div class="dashboard-grid">
+  <div class="dashboard-panel">
+    <h2>Knowledge Gaps — Articles Needed</h2>
+    <table class="data-table">
+      <thead><tr><th>Search Query</th><th>Count</th></tr></thead>
+      <tbody>
+        {% for gap in knowledge_gaps %}
+        <tr><td>{{ gap.query }}</td><td>{{ gap.count }}</td></tr>
+        {% empty %}<tr><td colspan="2">No gaps detected</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    <a href="{% url 'analytics:knowledge_gaps' %}" class="btn btn-outline btn-sm">View All</a>
+  </div>
+  <div class="dashboard-panel">
+    <h2>Top Keywords</h2>
+    <table class="data-table">
+      <thead><tr><th>Keyword</th><th>Searches</th></tr></thead>
+      <tbody>{% for kw in top_keywords %}<tr><td>{{ kw.keyword }}</td><td>{{ kw.search_count }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  <div class="dashboard-panel">
+    <h2>Recent AI Queries</h2>
+    <table class="data-table">
+      <thead><tr><th>Query</th><th>Confidence</th></tr></thead>
+      <tbody>{% for q in ai_queries %}<tr><td>{{ q.query|truncatechars:40 }}</td><td>{{ q.confidence|default:"—" }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const chartOpts = { responsive: true, plugins: { legend: { display: false } } };
+  new Chart(document.getElementById('searchChart'), {
+    type: 'line', data: { labels: {{ search_chart_labels|safe }}, datasets: [{ data: {{ search_chart_data|safe }}, borderColor: '#8B5CF6', tension: 0.3, fill: true, backgroundColor: 'rgba(139,92,246,0.12)' }] }, options: chartOpts
+  });
+  new Chart(document.getElementById('aiChart'), {
+    type: 'bar', data: { labels: {{ ai_chart_labels|safe }}, datasets: [{ data: {{ ai_chart_data|safe }}, backgroundColor: '#22C55E' }] }, options: chartOpts
+  });
+  new Chart(document.getElementById('ticketMonthChart'), {
+    type: 'bar', data: { labels: {{ ticket_month_labels|safe }}, datasets: [{ data: {{ ticket_month_data|safe }}, backgroundColor: '#8B5CF6' }] }, options: chartOpts
+  });
+  new Chart(document.getElementById('ticketChart'), {
+    type: 'doughnut', data: { labels: {{ ticket_chart_labels|safe }}, datasets: [{ data: {{ ticket_chart_data|safe }}, backgroundColor: ['#8B5CF6','#3B82F6','#F59E0B','#22C55E','#6B7280'] }] }, options: { responsive: true }
+  });
+  new Chart(document.getElementById('popularChart'), {
+    type: 'bar', data: { labels: {{ popular_labels|safe }}, datasets: [{ data: {{ popular_data|safe }}, backgroundColor: '#3B82F6' }] }, options: { ...chartOpts, indexAxis: 'y' }
+  });
+</script>
+{% endblock %}

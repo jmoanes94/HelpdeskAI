@@ -1,0 +1,36 @@
+# Render Blueprint — one-click deploy for HelpDesk AI
+# Docs: https://render.com/docs/blueprint-spec
+
+databases:
+  - name: helpdesk-db
+    plan: free
+    databaseName: helpdesk_kb
+    user: helpdesk
+
+services:
+  - type: web
+    name: helpdesk-ai
+    runtime: python
+    plan: free
+    buildCommand: ./build.sh
+    startCommand: daphne -b 0.0.0.0 -p $PORT config.asgi:application
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: helpdesk-db
+          property: connectionString
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: RUN_SEED_DATA
+        value: "true"
+      - key: WEB_CONCURRENCY
+        value: "1"

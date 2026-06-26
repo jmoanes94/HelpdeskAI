@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block title %}Support Request from AI Chat{% endblock %}
+
+{% block content %}
+<section class="sr-page-header">
+  <div>
+    <a href="{% url 'ai_assistant:chat' %}" class="sr-back-link">&larr; Back to Conversations</a>
+    <h1>Support Request from AI Chat</h1>
+    <p>Review your conversation, confirm details, and hand off to a human support agent.</p>
+  </div>
+  <span class="chat-status-pill">Agent Handoff</span>
+</section>
+
+<div class="sr-layout">
+  <div class="sr-column sr-column--left">
+    <article class="sr-card sr-workflow-card">
+      <h2>Active Workflow</h2>
+      <div class="sr-workflow">
+        <div class="sr-workflow-step is-done">
+          <span class="sr-step-dot"></span>
+          <div>
+            <strong>User Query</strong>
+            <p>Your question was captured from live chat.</p>
+          </div>
+        </div>
+        <div class="sr-workflow-step is-done">
+          <span class="sr-step-dot"></span>
+          <div>
+            <strong>AI Assistant</strong>
+            <p>Knowledge base search and response generated.</p>
+          </div>
+        </div>
+        <div class="sr-workflow-step is-active">
+          <span class="sr-step-dot"></span>
+          <div>
+            <strong>Support Request</strong>
+            <p>Review transcript and submit your ticket.</p>
+          </div>
+        </div>
+        <div class="sr-workflow-step">
+          <span class="sr-step-dot"></span>
+          <div>
+            <strong>Agent Handoff</strong>
+            <p>Support staff receives full context.</p>
+          </div>
+        </div>
+        <div class="sr-workflow-step">
+          <span class="sr-step-dot"></span>
+          <div>
+            <strong>Resolution</strong>
+            <p>Track updates on your ticket page.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="sr-card sr-transcript-card">
+      <div class="sr-card-head">
+        <h2>Conversation Transcript</h2>
+        {% if session %}<span class="sr-meta">{{ chat_messages|length }} messages</span>{% endif %}
+      </div>
+      {% if chat_messages %}
+      <div class="sr-transcript">
+        {% for msg in chat_messages %}
+        <div class="sr-transcript-item sr-transcript-item--{{ msg.role }}">
+          <span class="sr-transcript-role">{% if msg.role == 'user' %}You{% else %}AI Assistant{% endif %}</span>
+          <p>{{ msg.content|linebreaksbr }}</p>
+          {% if msg.sources %}
+          <div class="sr-transcript-sources">
+            {% for src in msg.sources %}
+            <a href="{{ src.url }}">{{ src.title }}</a>{% if not forloop.last %}, {% endif %}
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-muted sr-empty">No saved conversation yet. You can still submit a manual support request below.</p>
+      {% endif %}
+    </article>
+
+    {% if related_articles %}
+    <article class="sr-card">
+      <h2>Related Knowledge Articles</h2>
+      <ul class="sr-article-list">
+        {% for article in related_articles %}
+        <li><a href="{{ article.get_absolute_url }}">{{ article.title }}</a></li>
+        {% endfor %}
+      </ul>
+    </article>
+    {% endif %}
+  </div>
+
+  <div class="sr-column sr-column--right">
+    <article class="sr-card sr-form-card">
+      <h2>Submit Support Request</h2>
+      <p class="sr-form-copy">Chat history and cited articles are attached automatically when a session is linked.</p>
+
+      <form method="post" class="sr-form">
+        {% csrf_token %}
+        {% if session %}
+        <input type="hidden" name="session_id" value="{{ session.pk }}">
+        {% endif %}
+
+        <div class="sr-field">
+          <label for="id_title">Request title</label>
+          <input type="text" name="title" id="id_title" value="{{ default_title }}" required maxlength="255">
+        </div>
+
+        <div class="sr-field">
+          <label for="id_priority">Priority</label>
+          <select name="priority" id="id_priority">
+            {% for value, label in priority_choices %}
+            <option value="{{ value }}" {% if value == 'medium' %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="sr-field">
+          <label for="id_description">Issue details</label>
+          <textarea name="description" id="id_description" rows="10" required>{{ default_description }}</textarea>
+          <span class="sr-field-hint">Edit before submitting if you want to add more context.</span>
+        </div>
+
+        <div class="sr-checklist">
+          <div class="sr-check-item"><span class="sr-check-icon">&#10003;</span> Full chat transcript included</div>
+          <div class="sr-check-item"><span class="sr-check-icon">&#10003;</span> Related articles linked</div>
+          <div class="sr-check-item"><span class="sr-check-icon">&#10003;</span> Assigned to support queue</div>
+        </div>
+
+        <button type="submit" class="btn btn-accent btn-block sr-submit">Submit Support Request</button>
+        <a href="{% url 'ai_assistant:chat' %}" class="btn btn-outline btn-block sr-cancel">Continue Chatting</a>
+      </form>
+    </article>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ article.title }}{% endblock %}
+
+{% block content %}
+<article class="article-detail">
+  <header class="article-header">
+    <div class="article-breadcrumb">
+      <a href="{% url 'knowledge:article_list' %}">Knowledge Base</a>
+      {% if article.category %} &rsaquo; <a href="{% url 'knowledge:category' article.category.slug %}">{{ article.category.name }}</a>{% endif %}
+    </div>
+    <h1>{{ article.title }}</h1>
+    {% if article.ai_generated %}<span class="tag">AI Generated</span>{% endif %}
+    <div class="article-meta">
+      <span>By {{ article.author.username|default:"Unknown" }}</span>
+      <span>{{ article.created_at|date:"F d, Y" }}</span>
+      <span>{{ article.views }} views</span>
+      <span>&#128077; {{ article.helpful_count }} / &#128078; {{ article.not_helpful_count }}</span>
+    </div>
+    <div class="article-actions">
+      {% if user.is_authenticated %}
+      <a href="{% url 'knowledge:article_favorite' article.slug %}" class="btn btn-outline btn-sm">
+        {% if is_favorited %}&#9733; Saved{% else %}&#9734; Save{% endif %}
+      </a>
+      {% endif %}
+      <button onclick="window.print()" class="btn btn-outline btn-sm">Print</button>
+      <button onclick="navigator.clipboard.writeText(window.location.href)" class="btn btn-outline btn-sm">Share</button>
+      {% if user.is_authenticated %}
+        {% if user.is_support_staff or article.author == user %}
+        <a href="{% url 'knowledge:article_edit' article.slug %}" class="btn btn-outline btn-sm">Edit</a>
+        {% endif %}
+        {% if user.is_support_staff and article.status == 'draft' %}
+        <a href="{% url 'knowledge:submit_review' article.slug %}" class="btn btn-primary btn-sm">Submit for Review</a>
+        {% endif %}
+        {% if user.is_knowledge_manager and article.status == 'pending_review' %}
+        <a href="{% url 'knowledge:approve_article' article.slug %}" class="btn btn-primary btn-sm">Approve</a>
+        {% endif %}
+      {% endif %}
+    </div>
+    <div class="tag-list">
+      {% for tag in article.tags.all %}<span class="tag">{{ tag.name }}</span>{% endfor %}
+    </div>
+  </header>
+
+  <div class="article-body rich-content">{{ article.content|safe }}</div>
+
+  {% if attachments %}
+  <section class="attachments-section">
+    <h2>Attachments</h2>
+    <ul class="attachment-list">
+      {% for att in attachments %}
+      <li><a href="{{ att.file.url }}" target="_blank">&#128206; {{ att.filename }}</a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if can_edit %}
+  <section class="attachments-section">
+    <h2>Upload Attachment</h2>
+    <form method="post" action="{% url 'knowledge:article_attach' article.slug %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      <input type="file" name="file" accept=".pdf,.docx,.doc,.png,.jpg,.jpeg,.gif,.webp,.txt" required>
+      <button type="submit" class="btn btn-outline btn-sm">Upload</button>
+    </form>
+  </section>
+  {% endif %}
+
+  {% if related_articles %}
+  <section class="related-section">
+    <h2>Related Articles</h2>
+    <div class="article-grid compact">
+      {% for related in related_articles %}
+      <article class="article-card"><h3><a href="{{ related.get_absolute_url }}">{{ related.title }}</a></h3></article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if user.is_authenticated and not user_feedback %}
+  <section class="feedback-section">
+    <h2>Was this article helpful?</h2>
+    <div class="feedback-buttons">
+      <form method="post" action="{% url 'knowledge:article_feedback' article.slug %}">
+        {% csrf_token %}
+        <input type="hidden" name="is_helpful" value="true">
+        <button type="submit" class="btn btn-outline feedback-btn">&#128077; Helpful</button>
+      </form>
+      <button class="btn btn-outline feedback-btn" id="notHelpfulBtn">&#128078; Not Helpful</button>
+    </div>
+    <form method="post" action="{% url 'knowledge:article_feedback' article.slug %}" id="notHelpfulForm" style="display:none;margin-top:1rem">
+      {% csrf_token %}
+      <input type="hidden" name="is_helpful" value="false">
+      <textarea name="not_helpful_reason" rows="3" placeholder="Tell us why this wasn't helpful..." required></textarea>
+      <button type="submit" class="btn btn-primary btn-sm">Submit Feedback</button>
+    </form>
+  </section>
+  {% elif user_feedback %}
+  <section class="feedback-section">
+    <p>Your feedback: {% if user_feedback.is_helpful %}&#128077; Helpful{% else %}&#128078; Not Helpful{% endif %}</p>
+  </section>
+  {% endif %}
+
+  {% if user.is_authenticated %}
+  <section class="comments-section">
+    <h2>Comments</h2>
+    {% for comment in article.comments.all %}
+    <div class="comment"><strong>{{ comment.user.username }}</strong> — {{ comment.created_at|timesince }} ago<p>{{ comment.content }}</p></div>
+    {% endfor %}
+    <form method="post" action="{% url 'knowledge:article_comment' article.slug %}">
+      {% csrf_token %}
+      <textarea name="content" rows="3" placeholder="Add a comment..." required></textarea>
+      <button type="submit" class="btn btn-primary btn-sm">Post Comment</button>
+    </form>
+  </section>
+  {% endif %}
+</article>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.getElementById('notHelpfulBtn')?.addEventListener('click', () => {
+    document.getElementById('notHelpfulForm').style.display = 'block';
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Conversations{% endblock %}
+
+{% block content %}
+<section class="page-header chat-page-header">
+  <div>
+    <h1>AI Assistant Activity</h1>
+    <p class="text-muted">Natural language support with knowledge base citations and ticket handoff.</p>
+  </div>
+  <span class="chat-status-pill">Live Processing</span>
+</section>
+
+<div class="chat-hub-layout chat-hub-layout--two-col">
+  {% include 'ai_assistant/partials/chat_sidebar.html' %}
+
+  <div class="chat-main chat-hub-main">
+    <div class="chat-hub-tabs">
+      <span class="chat-hub-tab active">Recent Requests</span>
+      <span class="chat-hub-tab">Live Processing</span>
+    </div>
+
+    <div class="chat-header chat-hub-header">
+      <h2>AI Help Desk Assistant</h2>
+      <p>Ask anything — e.g. “How do I reset my VPN password?”</p>
+    </div>
+
+    <div class="chat-messages chat-hub-messages" id="chatMessages">
+      <div class="chat-message assistant">
+        <div class="message-content">
+          Hello! I'm your AI help desk assistant. Ask me anything and I'll search our knowledge base with source citations.
+        </div>
+      </div>
+    </div>
+
+    <div id="followUpContainer" class="follow-up-container"></div>
+
+    <form class="chat-input-form chat-hub-input-form" id="chatForm">
+      {% csrf_token %}
+      <input type="text" id="chatInput" placeholder="Type your question..." autocomplete="off" required>
+      <button type="submit" class="btn btn-accent" id="chatSendBtn">Send</button>
+    </form>
+
+    <div class="chat-inline-handoff">
+      {% if user.is_authenticated %}
+      <a href="{% url 'ai_assistant:support_request' %}" class="btn btn-outline btn-sm" id="openSupportRequest">Open Support Request Page</a>
+      <button type="button" class="btn btn-accent btn-sm" id="createTicketBtn">Quick Submit Handoff</button>
+      {% else %}
+      <a href="{% url 'accounts:login' %}?next={% url 'ai_assistant:chat' %}" class="btn btn-accent btn-sm">Login to Request Support</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  window.CHAT_API_URL = "{% url 'ai_assistant:chat_api' %}";
+  window.CREATE_TICKET_URL = "{% url 'ai_assistant:create_ticket_from_chat' %}";
+  window.SUPPORT_REQUEST_URL = "{% url 'ai_assistant:support_request' %}";
+</script>
+<script src="{% static 'js/chat.js' %}"></script>
+{% endblock %}

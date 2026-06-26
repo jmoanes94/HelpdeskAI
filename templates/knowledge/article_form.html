@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if object %}Edit{% else %}Create{% endif %} Article{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>{% if object %}Edit Article{% else %}Create Article{% endif %}</h1>
+</div>
+
+<form method="post" class="article-form" id="articleForm">
+  {% csrf_token %}
+  <div class="form-group">
+    <label for="id_title">Title</label>
+    {{ form.title }}
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label for="id_category">Category</label>
+      {{ form.category }}
+    </div>
+    <div class="form-group">
+      <label for="id_subcategory">Subcategory</label>
+      {{ form.subcategory }}
+    </div>
+  </div>
+  <div class="form-group">
+    <label for="id_tags_input">Tags</label>
+    {{ form.tags_input }}
+  </div>
+  <div class="form-group">
+    <label>Content</label>
+    <div id="editor" class="rich-editor-container"></div>
+    <textarea name="content" id="id_content" style="display:none;">{{ form.content.value|default:'' }}</textarea>
+  </div>
+  <div class="form-group">
+    <label for="id_excerpt">Excerpt</label>
+    {{ form.excerpt }}
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label for="id_status">Status</label>
+      {{ form.status }}
+    </div>
+    <div class="form-group checkbox-group">
+      <label>{{ form.is_featured }} Featured Article</label>
+    </div>
+  </div>
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">Save Article</button>
+    <a href="{% url 'knowledge:article_list' %}" class="btn btn-outline">Cancel</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
+<script src="{% static 'js/editor.js' %}"></script>
+<script>
+  document.getElementById('id_category')?.addEventListener('change', function() {
+    const catId = this.value;
+    fetch(`{% url 'knowledge:load_subcategories' %}?category=${catId}`)
+      .then(r => r.text())
+      .then(html => { document.getElementById('id_subcategory').innerHTML = html; });
+  });
+
+  // Pre-fill from AI-generated content
+  const aiData = {{ ai_content_json|safe }};
+  if (aiData) {
+    document.addEventListener('DOMContentLoaded', () => {
+      if (aiData.title) document.getElementById('id_title').value = aiData.title;
+      if (aiData.excerpt) document.getElementById('id_excerpt').value = aiData.excerpt;
+      if (aiData.content) {
+        document.getElementById('id_content').value = aiData.content;
+        setTimeout(() => {
+          if (window.quillEditor) window.quillEditor.root.innerHTML = aiData.content;
+        }, 200);
+      }
+    });
+  }
+</script>
+{% endblock %}

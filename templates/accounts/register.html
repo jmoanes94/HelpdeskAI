@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Register{% endblock %}
+
+{% block extra_css %}
+<style>
+  .app-layout.login-clone-page .sidebar,
+  .app-layout.login-clone-page .topbar,
+  .app-layout.login-clone-page .footer { display: none; }
+  .app-layout.login-clone-page .main-wrapper { margin-left: 0; min-height: 100vh; }
+  .app-layout.login-clone-page .main-content { max-width: none; width: 100%; margin: 0; padding: 0; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-clone-wrap">
+  <section class="login-clone-card">
+    <header class="login-clone-header">
+      <div class="login-clone-brand">
+        <span class="login-clone-brand-icon">{% include 'includes/logo_icon.html' %}</span>
+        <span>AI ASSISTANT HUB</span>
+      </div>
+      <h1>Create Account</h1>
+      <p>Sign up to start using your assistant workspace.</p>
+    </header>
+
+    <form method="post" class="login-clone-form">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+      <div class="alert alert-error">{{ form.non_field_errors.0 }}</div>
+      {% endif %}
+
+      <div class="login-input-group">
+        <label for="{{ form.username.id_for_label }}">Username</label>
+        <input type="text" name="{{ form.username.name }}" id="{{ form.username.id_for_label }}" required value="{{ form.username.value|default:'' }}" placeholder="Username">
+        {% if form.username.errors %}<span class="field-error">{{ form.username.errors.0 }}</span>{% endif %}
+      </div>
+
+      <div class="login-input-group">
+        <label for="{{ form.email.id_for_label }}">Email</label>
+        <input type="email" name="{{ form.email.name }}" id="{{ form.email.id_for_label }}" required value="{{ form.email.value|default:'' }}" placeholder="Email Address">
+        {% if form.email.errors %}<span class="field-error">{{ form.email.errors.0 }}</span>{% endif %}
+      </div>
+
+      <div class="login-input-group">
+        <label for="{{ form.password1.id_for_label }}">Password</label>
+        <input type="password" name="{{ form.password1.name }}" id="{{ form.password1.id_for_label }}" required placeholder="Password">
+        {% if form.password1.errors %}<span class="field-error">{{ form.password1.errors.0 }}</span>{% endif %}
+      </div>
+
+      <div class="login-input-group">
+        <label for="{{ form.password2.id_for_label }}">Confirm Password</label>
+        <input type="password" name="{{ form.password2.name }}" id="{{ form.password2.id_for_label }}" required placeholder="Confirm Password">
+        {% if form.password2.errors %}<span class="field-error">{{ form.password2.errors.0 }}</span>{% endif %}
+      </div>
+
+      <button type="submit" class="btn btn-accent btn-block login-clone-submit">SIGN UP</button>
+    </form>
+
+    <p class="login-clone-signup">
+      Already have an account? <a href="{% url 'accounts:login' %}">Log in.</a>
+    </p>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const appLayout = document.querySelector('.app-layout');
+  if (appLayout) appLayout.classList.add('login-clone-page');
+</script>
+{% endblock %}

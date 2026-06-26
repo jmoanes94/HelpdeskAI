@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Knowledge Base{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Knowledge Base</h1>
+  {% if user.is_authenticated %}
+  <a href="{% url 'knowledge:article_create' %}" class="btn btn-primary">Create Article</a>
+  {% endif %}
+</div>
+
+<form method="get" class="filter-bar">
+  {{ search_form.q }}
+  {{ search_form.category }}
+  <button type="submit" class="btn btn-primary">Filter</button>
+</form>
+
+<div class="article-grid">
+  {% for article in articles %}
+  <article class="article-card">
+    {% if article.is_featured %}<span class="card-badge">Featured</span>{% endif %}
+    <h3><a href="{{ article.get_absolute_url }}">{{ article.title }}</a></h3>
+    <p>{{ article.excerpt|truncatewords:25 }}</p>
+    <div class="card-meta">
+      <span>{{ article.category.name|default:"Uncategorized" }}</span>
+      <span>{{ article.views }} views</span>
+    </div>
+    <div class="tag-list">
+      {% for tag in article.tags.all %}
+      <span class="tag">{{ tag.name }}</span>
+      {% endfor %}
+    </div>
+  </article>
+  {% empty %}
+  <p class="empty-state">No articles found.</p>
+  {% endfor %}
+</div>
+
+{% if is_paginated %}
+<nav class="pagination">
+  {% if page_obj.has_previous %}
+  <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-outline">Previous</a>
+  {% endif %}
+  <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}
+  <a href="?page={{ page_obj.next_page_number }}" class="btn btn-outline">Next</a>
+  {% endif %}
+</nav>
+{% endif %}
+{% endblock %}

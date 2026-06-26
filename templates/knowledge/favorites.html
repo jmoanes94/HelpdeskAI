@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}Favorites{% endblock %}
+
+{% block content %}
+<div class="page-header"><h1>Favorite Articles</h1></div>
+<div class="article-grid">
+  {% for fav in favorites %}
+  <article class="article-card">
+    <h3><a href="{{ fav.article.get_absolute_url }}">{{ fav.article.title }}</a></h3>
+    <p>Saved {{ fav.created_at|date:"M d, Y" }}</p>
+  </article>
+  {% empty %}
+  <p class="empty-state">No favorites yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

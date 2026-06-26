@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Staff Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header"><h1>Staff Dashboard</h1></div>
+
+<div class="dashboard-grid">
+  <div class="dashboard-panel">
+    <h2>Pending Article Reviews</h2>
+    <table class="data-table">
+      <thead><tr><th>Title</th><th>Author</th><th></th></tr></thead>
+      <tbody>
+        {% for article in pending_drafts %}
+        <tr>
+          <td>{{ article.title }}</td>
+          <td>{{ article.author.username }}</td>
+          <td><a href="{% url 'knowledge:article_edit' article.slug %}" class="btn btn-outline btn-sm">Review</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3">No pending drafts.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="dashboard-panel">
+    <h2>Recently Updated Articles</h2>
+    <ul class="simple-list">
+      {% for article in recent_updates %}
+      <li><a href="{{ article.get_absolute_url }}">{{ article.title }}</a> — {{ article.updated_at|timesince }} ago</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="dashboard-panel">
+    <h2>Recent User Feedback</h2>
+    <table class="data-table">
+      <thead><tr><th>Article</th><th>User</th><th>Rating</th></tr></thead>
+      <tbody>
+        {% for fb in recent_feedback %}
+        <tr>
+          <td>{{ fb.article.title|truncatechars:30 }}</td>
+          <td>{{ fb.user.username }}</td>
+          <td>{{ fb.rating }}/5</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="dashboard-panel">
+    <h2>My Assigned Tickets</h2>
+    <table class="data-table">
+      <thead><tr><th>#</th><th>Title</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for ticket in assigned_tickets %}
+        <tr>
+          <td>{{ ticket.pk }}</td>
+          <td><a href="{% url 'tickets:detail' ticket.pk %}">{{ ticket.title }}</a></td>
+          <td>{{ ticket.get_status_display }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3">No assigned tickets.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact Support{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+  <h1>Contact Support</h1>
+  <p>Please log in to create a support ticket, or browse our knowledge base for answers.</p>
+  <div class="hero-actions">
+    <a href="{% url 'accounts:login' %}" class="btn btn-primary">Login</a>
+    <a href="{% url 'knowledge:article_list' %}" class="btn btn-outline">Browse Knowledge Base</a>
+    <a href="{% url 'ai_assistant:chat' %}" class="btn btn-outline">Ask AI Assistant</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Global Search{% endblock %}
+
+{% block content %}
+<div class="page-header search-page-header">
+  <h1>Global Search</h1>
+</div>
+
+<form method="get" class="filter-bar search-filter-bar">
+  <input type="search" name="q" value="{{ query }}" placeholder="Search articles, tickets, users, comments..." autofocus>
+  <button type="submit" class="btn btn-primary">Search</button>
+</form>
+
+{% if results %}
+<p class="search-summary">{{ results.total }} results for "<strong>{{ query }}</strong>"</p>
+
+{% if results.articles %}
+<section class="search-section">
+  <h2 class="search-section-title">Articles ({{ results.articles|length }})</h2>
+  <ul class="search-results-list">
+    {% for a in results.articles %}
+    <li class="search-result-item">
+      <a href="{% url 'knowledge:article_detail' a.slug %}">{{ a.title }}</a>
+      <span>{{ a.excerpt|truncatewords:15 }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if results.tickets %}
+<section class="search-section">
+  <h2 class="search-section-title">Tickets ({{ results.tickets|length }})</h2>
+  <ul class="search-results-list">
+    {% for t in results.tickets %}
+    <li class="search-result-item">
+      <a href="/tickets/{{ t.id }}/">#{{ t.id }} - {{ t.title }}</a>
+      <span class="search-result-meta">{{ t.status }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if results.users %}
+<section class="search-section">
+  <h2 class="search-section-title">Users ({{ results.users|length }})</h2>
+  <ul class="search-results-list">
+    {% for u in results.users %}
+    <li class="search-result-item">
+      <strong>{{ u.username }}</strong>
+      <span>{{ u.email }} ({{ u.role }})</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if results.comments %}
+<section class="search-section">
+  <h2 class="search-section-title">Comments ({{ results.comments|length }})</h2>
+  <ul class="search-results-list">
+    {% for c in results.comments %}
+    <li class="search-result-item">
+      <a href="{{ c.url }}">{{ c.content }}</a>
+      <span>by {{ c.author }} ({{ c.type }})</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% elif query %}
+<div class="empty-state">
+  <p>No results found for "{{ query }}".</p>
+  <a href="{% url 'ai_assistant:chat' %}" class="btn btn-primary">Ask AI Assistant</a>
+</div>
+{% endif %}
+{% endblock %}

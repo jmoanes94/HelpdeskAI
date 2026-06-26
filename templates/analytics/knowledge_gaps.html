@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}Knowledge Gaps{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Knowledge Gap Detection</h1>
+  <p class="text-muted">Searches with no results — articles that need to be created</p>
+</div>
+
+<table class="data-table">
+  <thead>
+    <tr><th>Search Query</th><th>Failed Count</th><th>Action</th></tr>
+  </thead>
+  <tbody>
+    {% for gap in gaps %}
+    <tr>
+      <td>{{ gap.query }}</td>
+      <td><span class="badge">{{ gap.count }}</span></td>
+      <td><a href="{% url 'knowledge:ai_generate' %}?prompt=Create+article+about+{{ gap.query|urlencode }}" class="btn btn-outline btn-sm">Generate Article</a></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="3">No knowledge gaps detected yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2 class="section-title" style="margin-top:2rem">Top Search Keywords</h2>
+<table class="data-table">
+  <thead><tr><th>Keyword</th><th>Search Count</th></tr></thead>
+  <tbody>
+    {% for kw in keywords %}
+    <tr><td>{{ kw.keyword }}</td><td>{{ kw.search_count }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

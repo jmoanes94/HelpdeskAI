@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}Recently Viewed{% endblock %}
+
+{% block content %}
+<div class="page-header"><h1>Recently Viewed</h1></div>
+<div class="article-grid">
+  {% for item in recent %}
+  <article class="article-card">
+    <h3><a href="{{ item.article.get_absolute_url }}">{{ item.article.title }}</a></h3>
+    <p>Viewed {{ item.viewed_at|timesince }} ago</p>
+  </article>
+  {% empty %}
+  <p class="empty-state">No recently viewed articles.</p>
+  {% endfor %}
+</div>
+{% endblock %}
